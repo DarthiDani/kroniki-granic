@@ -1,0 +1,53 @@
+@media(max-width:1020px) {
+ .shell {width:calc(100% - 40px)}
+ .dashboard {grid-template-columns:minmax(0,1fr) minmax(242px,265px);gap:12px}
+ .resources {min-width:405px}.resource {padding-inline:10px;gap:7px}
+ .resource-icon {width:29px;height:29px}
+ .resource-icon .icon {width:16px;height:16px}
+}
+@media(max-width:780px) {
+ .shell {width:calc(100% - 26px)}
+ .top-inner {height:58px;display:flex;justify-content:space-between;gap:8px}
+ .brand {font-size:18px;gap:7px}.brand-mark {width:31px;height:31px}.brand-mark .icon {width:19px;height:19px}
+ .nav-current {display:none}.nav-button {padding:0 6px}.nav-button .icon {display:none}
+ .top-actions {gap:5px}.top-actions .quiet-button {padding-inline:7px}
+ .intro {align-items:stretch;flex-direction:column;gap:13px;padding:19px 0 13px}
+ .resources {min-width:0;width:100%;padding:7px 0}
+ .resource {padding:1px 9px}.resource-value strong {font-size:1.16rem}
+ .dashboard {grid-template-columns:minmax(0,1fr)}
+ .main-column,.sidebar {display:contents}
+ .map-panel {grid-row:1}.command-panel {grid-row:2}.selection-panel {grid-row:3}.economy-panel {grid-row:4}.factions-panel {grid-row:5}.log-panel {grid-row:6}
+ #map {height:clamp(275px,66vw,500px)}
+ .map-key {bottom:8px;left:8px;gap:8px}.map-controls {top:8px;right:8px}
+}
+@media(max-width:440px) {
+ .shell {width:calc(100% - 18px)}
+ .brand {font-size:16px}.top-inner {gap:3px}.top-actions .icon-button {width:31px}
+ .nav-button {font-size:.77rem}.top-actions .quiet-button {font-size:.75rem;gap:4px}.top-actions .quiet-button .icon {width:14px;height:14px}
+ .resource-label,.resource-note,.resource-value span {font-size:.67rem}
+ .resource {gap:5px;padding-inline:7px}.resource-icon {width:23px;height:24px}
+ .resource-icon .icon {width:14px;height:14px}
+ .command-panel {gap:9px;padding-inline:8px}.command-icon {display:none}
+ .command-panel .primary-button {padding-inline:7px;font-size:.75rem;gap:4px}.command-panel .primary-button .icon {width:14px;height:14px}
+ .send-count {width:54px;font-size:.65rem}
+}
+
+/* Atlas powiatu */
+.map-meta {display:flex;align-items:center;gap:12px}
+.view-button {height:29px;padding:0 8px;font-size:.73rem}
+.view-button[aria-pressed=true] {color:var(--gold);border-color:#746244;background:#37372b}
+.key-border {width:14px!important;height:0!important;border-top:2px solid #d8c6a2;border-radius:0!important}
+.map-stage {background:#212e2a}
+#map {height:clamp(460px,44vw,685px)}
+@media(max-width:780px) {
+  #map {height:clamp(350px,88vw,530px)}
+}
+@media(max-width:440px) {
+  .map-head {padding-inline:9px}
+  .map-meta {gap:6px}
+  .map-head .panel-title {gap:5px}
+  .map-head .panel-title h2 {font-size:.81rem}
+  .map-head .panel-title .icon {width:14px;height:14px}
+  #clock-label,.time-divider,.time>.icon {display:none}
+  .map-key {font-size:.65rem}
+}

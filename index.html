@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101819">
+  <meta name="description" content="Gra strategiczna na mapie powiatu myślenickiego. Zajmuj sektory, buduj farmy i miasta oraz zawieraj pakty.">
+  <title>Kroniki Granic · Powiat myślenicki</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/map.css">
+  <link rel="stylesheet" href="styles/panels.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/tutorial.css">
+  <script type="module" src="src/ui/main.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <div class="brand"><span class="brand-mark" data-icon="compass"></span><span>Kroniki Granic</span></div>
+      <nav aria-label="Gra"><span class="nav-current" data-with="map">Kampania</span><button class="nav-button" id="rules" data-with="book">Jak grać</button></nav>
+      <div class="top-actions">
+        <button id="pause" class="quiet-button" data-with="play">Start</button>
+        <button id="reset" class="icon-button" data-icon="reset" title="Nowa kampania" aria-label="Nowa kampania"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-label="Kampania">
+      <div class="intro-title">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Kampania solo</p>
+        <h1>Powiat myślenicki</h1>
+        <p class="intro-copy">Opanuj 75% sektorów na mapie dziewięciu gmin lub pokonaj wszystkich rywali.</p>
+      </div>
+      <div class="resources" aria-label="Twoje zasoby">
+        <div class="resource"><span class="resource-icon army-icon" data-icon="army"></span><div><span class="resource-label">Wojsko</span><div class="resource-value"><strong id="troops"></strong><span id="cap"></span></div><span class="resource-note positive" id="troop-income"></span></div></div>
+        <div class="resource"><span class="resource-icon gold-icon" data-icon="coin"></span><div><span class="resource-label">Złoto</span><div class="resource-value"><strong id="gold"></strong></div><span class="resource-note positive" id="gold-income"></span></div></div>
+        <div class="resource"><span class="resource-icon land-icon" data-icon="flag"></span><div><span class="resource-label">Sektory</span><div class="resource-value"><strong id="land"></strong><span id="total"></span></div><span class="resource-note" id="share"></span></div></div>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <div class="main-column">
+        <section class="panel map-panel" aria-labelledby="map-title">
+          <div class="panel-head map-head">
+            <div class="panel-title"><span data-icon="map"></span><h2 id="map-title">Mapa strategiczna</h2></div>
+            <div class="map-meta"><button id="map-view" class="quiet-button view-button" aria-pressed="false">Mapa gmin</button><span class="time"><span class="state-dot" id="state-dot"></span><span id="clock-label">Gotowa</span><span class="time-divider"></span><span data-icon="clock"></span><time id="time">00:00</time></span></div>
+          </div>
+          <div class="map-stage" id="map-stage">
+            <canvas id="map" width="1100" height="760" tabindex="0" aria-label="Mapa prowincji. Kliknij prowincję lub użyj strzałek, aby zmienić wybór." aria-describedby="map-tip">Mapa strategiczna</canvas>
+            <div class="map-controls" aria-label="Powiększenie mapy">
+              <button id="zoom-in" class="map-button" aria-label="Powiększ" data-icon="plus"></button>
+              <button id="zoom-out" class="map-button" aria-label="Pomniejsz" data-icon="minus"></button>
+              <button id="zoom-reset" class="map-button map-center" aria-label="Wycentruj mapę" data-icon="focus"></button>
+            </div>
+            <div class="map-key" aria-label="Legenda mapy"><span id="ownership-key"><i class="key-you"></i>Twoje ziemie</span><span id="gmina-key" hidden><i class="key-neutral"></i>Kolory gmin</span><span><i class="key-border"></i>Granica gminy</span></div>
+            <div class="map-tooltip" id="map-tooltip" hidden></div>
+          </div>
+          <div class="map-foot" id="map-tip"><span data-icon="cursor"></span><span>Kliknij sektor, aby wybrać cel. Pogrubione linie wyznaczają granice gmin.</span></div>
+        </section>
+
+        <section class="panel command-panel" aria-labelledby="command-title">
+          <div class="command-icon" data-icon="swords"></div>
+          <div class="command-content">
+            <div class="command-title"><h2 id="command-title">Siła wyprawy</h2><span id="percent">35%</span></div>
+            <div class="range-row"><input id="strength" aria-label="Procent wojska wysłanego do ataku" type="range" min="10" max="80" step="5" value="35"><span id="send" class="send-count"></span></div>
+          </div>
+          <button id="attack" class="primary-button" data-with="swords">Zajmij prowincję</button>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-title">
+          <div class="panel-head"><div class="panel-title"><span data-icon="activity"></span><h2 id="log-title">Dziennik kampanii</h2></div></div>
+          <ol id="log" class="log-list" aria-live="polite"></ol>
+        </section>
+      </div>
+
+      <aside class="sidebar" aria-label="Prowincje i frakcje">
+        <section class="panel selection-panel" aria-labelledby="selection-title">
+          <div class="panel-head"><div class="panel-title"><span data-icon="crosshair"></span><h2 id="selection-title">Wybrany sektor</h2></div></div>
+          <div class="selection-body">
+            <div class="province-owner"><span id="owner-dot"></span><span id="owner"></span></div>
+            <h3 id="province-name" aria-live="polite"></h3>
+            <div class="province-detail" id="province-detail"></div>
+            <div class="selection-actions" id="selection-actions"></div>
+            <p class="selection-note" id="province-note"></p>
+          </div>
+        </section>
+
+        <section class="panel factions-panel" aria-labelledby="factions-title">
+          <div class="panel-head"><div class="panel-title"><span data-icon="banner"></span><h2 id="factions-title">Frakcje</h2></div><span class="head-aside" id="faction-count"></span></div>
+          <div class="faction-list" id="factions"></div>
+        </section>
+
+        <section class="panel economy-panel" aria-labelledby="economy-title">
+          <div class="panel-head"><div class="panel-title"><span data-icon="castle"></span><h2 id="economy-title">Budowa</h2></div></div>
+          <div class="build-options">
+            <button class="build-card" id="farm"><span class="build-icon" data-icon="wheat"></span><span class="build-text"><strong>Farma</strong><small>+4 złota / s</small></span><span class="build-price" data-with="coin">35</span></button>
+            <button class="build-card" id="city"><span class="build-icon" data-icon="castle"></span><span class="build-text"><strong>Miasto</strong><small>+5 wojska / s</small></span><span class="build-price" data-with="coin">65</span></button>
+            <p class="build-note" id="build-note">Wybierz własną prowincję.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="tutorial" class="dialog tutorial" aria-labelledby="tutorial-title">
+    <div class="dialog-head">
+      <div>
+        <p class="tutorial-progress" id="tutorial-progress"></p>
+        <h2 id="tutorial-title" tabindex="-1">Pierwsze kroki</h2>
+      </div>
+      <form method="dialog">
+        <button class="icon-button" data-icon="close" aria-label="Zamknij samouczek"></button>
+      </form>
+    </div>
+
+    <section class="tutorial-step" tabindex="-1">
+      <h3>Wybierz sąsiedni sektor</h3>
+      <p>Zaczynasz w Myślenicach z trzema sektorami. Kliknij pole na mapie, aby w bocznym panelu zobaczyć właściciela i obronę.</p>
+      <div class="tutorial-figures">
+        <div class="your-sector"><strong>Twoje ziemie</strong><small>Tu możesz budować</small></div>
+        <div class="neutral-sector"><strong>Sąsiednia ziemia</strong><small>Może być celem wyprawy</small></div>
+      </div>
+      <p>Pierwszy cel, <strong>Myślenice · Zachód</strong>, jest już zaznaczony.</p>
+    </section>
+
+    <section class="tutorial-step" tabindex="-1" hidden>
+      <h3>Wypróbuj atak</h3>
+      <p>Wyślij więcej żołnierzy, niż wynosi obrona celu. Przesuń suwak i wypróbuj wyprawę na osobnej planszy testowej.</p>
+      <div class="tutorial-example">
+        <label for="tutorial-strength">Część armii wysłana do ataku</label>
+        <input id="tutorial-strength" type="range" min="10" max="80" step="5" value="35">
+        <output id="tutorial-numbers" for="tutorial-strength"></output>
+        <button id="tutorial-try" class="quiet-button" type="button">Sprawdź wyprawę</button>
+        <p id="tutorial-result" role="status"></p>
+      </div>
+    </section>
+
+    <section class="tutorial-step" tabindex="-1" hidden>
+      <h3>Buduj i zawieraj pakty</h3>
+      <p>Na własnym sektorze farma daje więcej złota, a miasto zwiększa przyrost i limit wojska. Kliknij frakcję rywala, by zaproponować <strong>45 sekund bez ataków</strong>.</p>
+      <p>Po zamknięciu samouczka zegar ruszy, gdy klikniesz „Start” lub wydasz pierwszy rozkaz.</p>
+      <details>
+        <summary>Dokładne zasady kampanii</summary>
+        <ul>
+          <li>Każdy sektor daje 1 złota i średnio 1,5 żołnierza na sekundę. Grę wygrywasz przy 35 z 46 sektorów lub po pokonaniu wszystkich rywali.</li>
+          <li>Farma kosztuje 35 złota i dodaje 4 złota na sekundę. Miasto kosztuje 65 złota i dodaje na sekundę 5 żołnierzy, 65 do limitu armii i 12 do obrony sektora.</li>
+          <li>W każdym sektorze mieści się jeden budynek. „Mapa gmin” przełącza mapę na podział powiatu na dziewięć gmin.</li>
+        </ul>
+      </details>
+    </section>
+
+    <div class="tutorial-actions">
+      <form method="dialog" class="tutorial-skip"><button class="quiet-button">Pomiń</button></form>
+      <button id="tutorial-back" class="quiet-button" type="button" hidden>Wstecz</button>
+      <button id="tutorial-next" class="primary-button" type="button">Dalej</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-reset" class="dialog compact-dialog">
+    <div class="dialog-head"><h2>Nowa kampania?</h2><form method="dialog"><button class="icon-button" data-icon="close" aria-label="Zamknij"></button></form></div>
+    <p>Rozpoczniesz od początkowych prowincji i zasobów.</p>
+    <form method="dialog" class="dialog-actions"><button class="quiet-button" value="cancel">Anuluj</button><button class="primary-button" value="restart">Zacznij od nowa</button></form>
+  </dialog>
+
+  <dialog id="end" class="dialog compact-dialog">
+    <div class="dialog-head"><h2 id="end-title"></h2><form method="dialog"><button class="icon-button" data-icon="close" aria-label="Zamknij"></button></form></div>
+    <p id="end-copy"></p>
+    <form method="dialog" class="dialog-actions"><button class="quiet-button">Zobacz mapę</button><button value="restart" class="primary-button">Zagraj ponownie</button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

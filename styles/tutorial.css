@@ -1,0 +1,23 @@
+.tutorial {padding:24px}
+.tutorial-progress {color:var(--gold);font-size:.78rem;letter-spacing:.09em;font-weight:700}
+.tutorial-step {min-height:165px;outline:none}
+.tutorial-step:focus-visible,#tutorial-title:focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+.tutorial-step h3 {font:500 1.65rem/1.2 var(--serif);margin-bottom:8px}
+.tutorial-step p {color:var(--muted);margin:0 0 10px}
+.tutorial-step strong {color:var(--cream)}
+.tutorial-figures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:13px}
+.tutorial-figures div {background:#172221;border:1px solid var(--border);border-radius:6px;padding:8px}
+.tutorial-figures strong,.tutorial-figures small {display:block}
+.tutorial-figures small {color:var(--muted);font-size:.8rem}
+.tutorial-figures .your-sector {border-left:3px solid var(--green)}
+.tutorial-figures .neutral-sector {border-left:3px solid #98a285}
+.tutorial-example {background:#172221;border:1px solid var(--border);padding:10px 12px;border-radius:7px;margin-block:10px}
+.tutorial-example label {display:block;font-weight:650;margin-bottom:10px}
+.tutorial-example input {margin-bottom:10px}
+.tutorial-example output {display:block;margin-bottom:9px;color:var(--gold);font-variant-numeric:tabular-nums}
+#tutorial-result {min-height:1.5em;margin:6px 0 0;color:var(--green)}
+.tutorial details summary {color:var(--gold);cursor:pointer}
+.tutorial ul {padding-left:20px;color:var(--muted);margin-block:6px}
+.tutorial li + li {margin-top:5px}
+.tutorial-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.tutorial-skip {margin-right:auto}
